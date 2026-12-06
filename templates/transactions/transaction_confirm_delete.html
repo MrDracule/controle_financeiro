@@ -1,0 +1,48 @@
+
+{% extends "base.html" %}
+
+{% block title %}Excluir transação | Finance Control{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Excluir transação</h2>
+    <p class="text-muted">
+        Confirme se deseja realmente excluir esta transação.
+    </p>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+
+        <h5 class="mb-3">Tem certeza?</h5>
+
+        <p>
+            Você está prestes a excluir a transação:
+        </p>
+
+        <div class="bg-light rounded-3 p-3 mb-4">
+            <strong>{{ transaction.description }}</strong>
+            <br>
+            <span class="text-muted">
+                R$ {{ transaction.amount|floatformat:2 }}
+            </span>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-danger">
+                Sim, excluir
+            </button>
+
+            <a href="{% url 'transactions:list' %}"
+               class="btn btn-outline-secondary">
+                Cancelar
+            </a>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,493 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Finance Control{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Dashboard</h2>
+    <p class="text-muted">
+        Visão geral da sua vida financeira.
+    </p>
+</div>
+
+<!-- Indicadores financeiros -->
+<div class="row g-4 mb-4">
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Total de despesas</p>
+                <h3 class="fw-bold text-danger">
+                    R$ {{ total_expenses|floatformat:2 }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Total de receitas</p>
+                <h3 class="fw-bold text-success">
+                    R$ {{ total_income|floatformat:2 }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Saldo</p>
+                <h3 class="fw-bold {% if balance < 0 %}text-danger{% else %}text-primary{% endif %}">
+                    R$ {{ balance|floatformat:2 }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Total de transações</p>
+                <h3 class="fw-bold">
+                    {{ total_transactions }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Filtros -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+
+        <div class="mb-3">
+            <h5 class="fw-bold mb-1">Filtros do Dashboard</h5>
+            <p class="text-muted small mb-0">
+                Escolha o período e o cartão que deseja analisar.
+            </p>
+        </div>
+
+        <form method="GET">
+
+            <div class="row g-3">
+
+                <!-- Cartão -->
+                <div class="col-md-6 col-lg-3">
+                    <label for="card" class="form-label">
+                        Cartão
+                    </label>
+
+                    <select
+                        name="card"
+                        id="card"
+                        class="form-select">
+
+                        <option value="">Todos os cartões</option>
+
+                        {% for card in cards %}
+                            <option
+                                value="{{ card.id }}"
+                                {% if selected_card_id == card.id %}selected{% endif %}>
+                                {{ card.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <!-- Período -->
+                <div class="col-md-6 col-lg-3">
+                    <label for="period" class="form-label">
+                        Período
+                    </label>
+
+                    <select
+                        name="period"
+                        id="period"
+                        class="form-select">
+
+                        <option value="all" {% if period == "all" %}selected{% endif %}>
+                            Todo o histórico
+                        </option>
+
+                        <option value="this_month" {% if period == "this_month" %}selected{% endif %}>
+                            Este mês
+                        </option>
+
+                        <option value="last_month" {% if period == "last_month" %}selected{% endif %}>
+                            Mês passado
+                        </option>
+
+                        <option value="last_3_months" {% if period == "last_3_months" %}selected{% endif %}>
+                            Últimos 3 meses
+                        </option>
+
+                        <option value="this_year" {% if period == "this_year" %}selected{% endif %}>
+                            Este ano
+                        </option>
+
+                        <option value="custom" {% if period == "custom" %}selected{% endif %}>
+                            Personalizado
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- Data inicial -->
+                <div class="col-md-6 col-lg-3">
+                    <label for="start_date" class="form-label">
+                        Data inicial
+                    </label>
+
+                    <input
+                        type="date"
+                        name="start_date"
+                        id="start_date"
+                        class="form-control"
+                        value="{{ start_date }}">
+                </div>
+
+                <!-- Data final -->
+                <div class="col-md-6 col-lg-3">
+                    <label for="end_date" class="form-label">
+                        Data final
+                    </label>
+
+                    <input
+                        type="date"
+                        name="end_date"
+                        id="end_date"
+                        class="form-control"
+                        value="{{ end_date }}">
+                </div>
+
+            </div>
+
+            {% if filter_error %}
+                <div class="alert alert-danger mt-3 mb-0">
+                    {{ filter_error }}
+                </div>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+
+                <button type="submit" class="btn btn-primary">
+                    Aplicar filtros
+                </button>
+
+                <a href="{% url 'dashboard:index' %}" class="btn btn-outline-secondary">
+                    Limpar filtros
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- Análise individual -->
+{% if selected_card %}
+<div class="row mb-4">
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+
+                <p class="text-muted mb-1">
+                    Total gasto no cartão
+                </p>
+
+                <h3 class="fw-bold">
+                    {{ selected_card.name }}
+                </h3>
+
+                <h2 class="fw-bold text-danger">
+                    R$ {{ selected_card_total|floatformat:2 }}
+                </h2>
+
+                <p class="text-muted small mb-0">
+                    Considerando o período selecionado.
+                </p>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endif %}
+
+<!-- Gráficos -->
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+
+                <h5 class="fw-bold mb-1">
+                    Despesas por categoria
+                </h5>
+
+                <p class="text-muted small">
+                    {% if selected_card %}
+                        Categorias do cartão {{ selected_card.name }}.
+                    {% else %}
+                        Distribuição das despesas de todos os cartões.
+                    {% endif %}
+                </p>
+
+                {% if expenses_by_category %}
+                    <div style="max-width: 420px; height: 320px; margin: auto;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        Nenhuma despesa encontrada para os filtros selecionados.
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+
+                <h5 class="fw-bold mb-1">
+                    Despesas por cartão
+                </h5>
+
+                <p class="text-muted small">
+                    Comparação dos gastos entre os cartões.
+                </p>
+
+                {% if expenses_by_card %}
+                    <div style="height: 320px;">
+                        <canvas id="cardChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        Nenhuma despesa encontrada para os filtros selecionados.
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Listas detalhadas -->
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+
+                <h5 class="fw-bold mb-3">
+                    Gastos por categoria
+                </h5>
+
+                {% for item in expenses_by_category %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <div class="d-flex align-items-center gap-2">
+                            <span
+                                class="category-color"
+                                style="--category-color: {{ item.category__color }};">
+                            </span>
+
+                            <span>{{ item.category__name }}</span>
+                        </div>
+
+                        <strong>
+                            R$ {{ item.total|floatformat:2 }}
+                        </strong>
+
+                    </div>
+                {% empty %}
+                    <p class="text-muted mb-0">
+                        Nenhuma despesa encontrada.
+                    </p>
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+
+                <h5 class="fw-bold mb-3">
+                    Gastos por cartão
+                </h5>
+
+                {% for item in expenses_by_card %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>{{ item.card__name }}</span>
+
+                        <strong>
+                            R$ {{ item.total|floatformat:2 }}
+                        </strong>
+                    </div>
+                {% empty %}
+                    <p class="text-muted mb-0">
+                        Nenhuma despesa encontrada.
+                    </p>
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="mb-4">
+    <a href="{% url 'transactions:create' %}" class="btn btn-primary">
+        + Adicionar transação
+    </a>
+</div>
+
+<style>
+    .category-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--category-color, #6366f1);
+        display: inline-block;
+        flex-shrink: 0;
+    }
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+
+{{ category_chart|json_script:"category-chart-data" }}
+{{ card_chart|json_script:"card-chart-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    const categoryData = JSON.parse(
+        document.getElementById("category-chart-data").textContent
+    );
+
+    const cardData = JSON.parse(
+        document.getElementById("card-chart-data").textContent
+    );
+
+    function formatCurrency(value) {
+        return value.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+    }
+
+    // Gráfico de categorias
+    const categoryCanvas = document.getElementById("categoryChart");
+
+    if (categoryCanvas) {
+
+        new Chart(categoryCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: categoryData.labels,
+
+                datasets: [{
+                    data: categoryData.values,
+                    backgroundColor: categoryData.colors,
+                    borderWidth: 2,
+                    borderColor: "#ffffff",
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ": " +
+                                    formatCurrency(context.parsed);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+    }
+
+    // Gráfico de cartões
+    const cardCanvas = document.getElementById("cardChart");
+
+    if (cardCanvas) {
+
+        new Chart(cardCanvas, {
+            type: "bar",
+
+            data: {
+                labels: cardData.labels,
+
+                datasets: [{
+                    label: "Despesas",
+                    data: cardData.values,
+                    backgroundColor: "#6366f1",
+                    borderRadius: 8,
+                    maxBarThickness: 55,
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false,
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return formatCurrency(context.parsed.y);
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            callback: function(value) {
+                                return formatCurrency(value);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+    }
+
+</script>
+
+{% endblock %}

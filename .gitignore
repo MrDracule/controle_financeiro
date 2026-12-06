@@ -1,0 +1,32 @@
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Banco de dados local
+db.sqlite3
+db.sqlite3-journal
+
+# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Django
+staticfiles/
+media/
+
+# Logs e cache
+*.log
+.pytest_cache/
+.mypy_cache/
+
+# Editores
+.idea/
+.vscode/
